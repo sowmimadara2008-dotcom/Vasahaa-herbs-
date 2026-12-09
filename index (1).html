@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vasahaa Herbs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Poppins:wght@500;600;800&family=Noto+Sans+Tamil:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030b06;--em:#22d17a;--gold:#e3b950;--cream:#f2ecd8;--mut:#9db3a4;--glow:rgba(34,209,122,.5);--line:rgba(34,209,122,.35)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--cream);font:500 16px/1.5 'Poppins','Noto Sans Tamil',system-ui,sans-serif;overflow:hidden}
+.view{position:fixed;inset:0;z-index:1;display:none;opacity:0;transition:opacity .9s}
+.view.on{display:block}.view.show{opacity:1}
+.ctr.on{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 22px}
+canvas.gl{display:block;width:100%;height:100%;touch-action:none}
+.btn{display:inline-flex;align-items:center;gap:.5em;border:1px solid var(--em);color:var(--cream);background:rgba(34,209,122,.12);padding:.8em 1.7em;font:600 .8rem 'Poppins',sans-serif;letter-spacing:.14em;text-decoration:none;cursor:pointer;border-radius:999px;box-shadow:0 0 18px var(--glow);transition:.25s}
+.btn:hover,.btn:focus-visible{background:var(--em);color:#02140a;outline:none}
+.btn[disabled]{opacity:.35;pointer-events:none}
+.gold{border-color:var(--gold);box-shadow:0 0 18px rgba(227,185,80,.4);background:rgba(227,185,80,.12)}
+.gold:hover{background:var(--gold)}
+/* enter */
+#cnt{position:absolute;left:18px;top:calc(14px + env(safe-area-inset-top,0px));font:800 4.5rem/1 'Poppins';color:rgba(255,255,255,.12)}
+#enter .tl{font:800 clamp(2.2rem,10vw,4.6rem)/1.05 'Cinzel',serif;color:var(--cream);letter-spacing:.04em}
+#enter .sub{color:var(--mut);margin:.7rem 0 1.8rem;letter-spacing:.3em;font-size:.75rem}
+#enter .ta{font:500 1rem 'Noto Sans Tamil';color:var(--gold);margin-bottom:.4rem}
+#enter small{margin-top:1.2rem;color:var(--mut);font-size:.75rem}
+/* kinetic text */
+.kin{font:800 clamp(1.5rem,7vw,3.2rem)/1.3 'Poppins','Noto Sans Tamil';max-width:15em}
+.kin .w{display:inline-block;margin:0 .12em;white-space:nowrap}.kin .c{opacity:0}.kin .c.in{opacity:1}.caret{display:inline-block;width:.08em;height:.95em;background:var(--gold);vertical-align:-.1em;margin-left:2px;animation:bl .7s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.kin .hl{color:var(--em);text-shadow:0 0 22px var(--glow)}
+#pre{font-size:clamp(1rem,4vw,1.5rem);color:var(--gold);letter-spacing:.2em;margin-bottom:.8rem}
+#brand{font-family:'Cinzel',serif;font-size:clamp(2.2rem,11vw,5.5rem)}
+/* story */
+#story{background:#000}
+#story video{width:100%;height:100%;object-fit:contain}
+.sk{position:absolute;right:16px;top:calc(14px + env(safe-area-inset-top,0px));z-index:3}
+#flash{position:fixed;inset:0;z-index:20;background:radial-gradient(circle,#fff6d6,#e3b950);opacity:0;pointer-events:none;transition:opacity .9s}
+.hint{position:absolute;left:0;right:0;bottom:calc(9% + env(safe-area-inset-bottom,0px));text-align:center;color:var(--gold);letter-spacing:.08em;pointer-events:none;animation:pl 2.2s infinite}
+@keyframes pl{50%{opacity:.35}}
+/* ring */
+.rtop{position:absolute;left:0;right:0;top:calc(18px + env(safe-area-inset-top,0px));text-align:center;pointer-events:none}
+.rtop b{font:800 1.1rem 'Cinzel';color:var(--gold);letter-spacing:.2em}
+#cap{position:absolute;left:0;right:0;bottom:calc(86px + env(safe-area-inset-bottom,0px));text-align:center;font:800 1.15rem 'Poppins';text-shadow:0 0 14px #000;pointer-events:none}
+#cap i{font-style:normal;color:var(--em);margin-right:.5em}
+.rnext{position:absolute;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom,0px));text-align:center}
+/* site */
+#site{overflow-y:auto;overflow-x:hidden;background:#f4ecd8;color:#123421}
+header{position:sticky;top:0;z-index:6;display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;background:#0c2417;border-bottom:2px solid var(--gold)}
+header b{font:800 .95rem 'Cinzel',serif;color:var(--gold);letter-spacing:.12em}
+header .btn{padding:.55em 1.1em;font-size:.7rem;box-shadow:none;border-color:var(--gold);background:transparent;color:var(--cream)}
+.wrap{max-width:980px;margin:0 auto;padding:0 18px calc(110px + env(safe-area-inset-bottom,0px))}
+.hero{text-align:center;padding:40px 0 6px}
+.hero small{display:block;color:#1f6b3f;font:600 .78rem 'Poppins';letter-spacing:.25em;margin-bottom:10px}
+.hero h1{font:800 clamp(2.4rem,11vw,5rem)/1 'Cinzel',serif;color:#0c2417}
+.hero p{color:#3d5a47;margin:.9rem auto 0;max-width:26em}
+.arch{width:min(340px,86%);aspect-ratio:3/4;margin:26px auto 0;border-radius:999px 999px 24px 24px;overflow:hidden;border:3px solid var(--gold);box-shadow:0 18px 40px rgba(12,36,23,.25)}
+.arch img{width:100%;height:100%;object-fit:cover;display:block}
+h2.sec{font:800 clamp(1.8rem,8vw,2.8rem)/1.1 'Cinzel',serif;color:#0c2417;margin:56px 0 4px}
+.ta{font:500 .95rem 'Noto Sans Tamil';color:#9a7518;margin-bottom:6px}
+.lead{color:#3d5a47;max-width:34em;margin:6px 0 16px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 14px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid #1f6b3f;background:transparent;color:#1f6b3f;font:600 .8rem 'Poppins',sans-serif;padding:.55em 1.1em;border-radius:999px;cursor:pointer}
+.chips button.on{background:#1f6b3f;color:#fff}
+.pg{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:760px){.pg{grid-template-columns:repeat(3,1fr)}}
+.pr{background:#fffaf0;border:1px solid #e0d4a8;border-radius:16px;padding:10px 10px 14px;box-shadow:0 6px 16px rgba(12,36,23,.07)}
+.pr img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;display:block;cursor:pointer;background:#e6dbb8}
+.pr h3{font:700 .92rem 'Poppins',sans-serif;color:#0c2417;margin:10px 2px 2px}
+.pr p{font-size:.78rem;color:#4d6654;margin:0 2px 10px;line-height:1.35}
+.pr a{display:block;text-align:center;font:600 .74rem 'Poppins',sans-serif;color:#1f6b3f;text-decoration:none;border:1px solid #1f6b3f;border-radius:999px;padding:.5em}
+img.ph{background:linear-gradient(135deg,#1f6b3f,#0c2417);font-size:0;color:transparent}.pic.ph{aspect-ratio:4/3}
+.note{text-align:center;color:#4d6654;font-size:.85rem;margin-top:18px}
+.list{background:#fffaf0;border:1px solid #d6c897;border-radius:18px;padding:20px 22px;margin-bottom:14px}
+.list ol{columns:2 190px;gap:22px;padding-left:1.2rem;line-height:2}
+.list li::marker{color:#9a7518}
+.pic{width:100%;border-radius:18px;display:block;border:1px solid #d6c897;cursor:pointer}
+.two{display:grid;gap:14px;grid-template-columns:1fr}
+@media(min-width:760px){.two{grid-template-columns:1fr 1fr}}
+.band{margin-top:56px;background:#0c2417;color:var(--cream);border-radius:24px;padding:34px 22px;text-align:center}
+.band h2{font:800 clamp(1.7rem,7vw,2.5rem)/1.1 'Cinzel',serif;color:var(--gold)}
+.band p{color:#b9c9bd;margin:.7rem auto 0;max-width:28em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+footer{text-align:center;color:#6c7d6f;font-size:.75rem;margin-top:36px}
+#lb{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:18px}
+#lb.on{display:flex}#lb img{max-width:100%;max-height:100%;border-radius:12px}
+@media(prefers-reduced-motion:reduce){.hint{animation:none}.view,.kin .w{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="view ctr" id="enter">
+  <div id="cnt">0</div>
+  <div class="ta">இயற்கை · கைவினை</div>
+  <div class="tl">VASAHAA<br>HERBS</div>
+  <div class="sub">NATURAL &amp; HANDMADE</div>
+  <button class="btn" id="tap" disabled>&#9654;&nbsp; TAP TO ENTER</button>
+  <small>Turn your sound on for the best experience</small>
+</section>
+
+<section class="view ctr" id="kin"><div class="kin" id="k1"></div></section>
+
+<section class="view" id="gate">
+  <canvas class="gl" id="gc"></canvas>
+  <div class="hint">Drag the golden key into the lock</div>
+</section>
+
+<section class="view" id="story">
+  <video id="sv" playsinline muted></video>
+  <button class="btn" id="pp" style="display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)"></button>
+</section>
+
+<section class="view ctr" id="present">
+  <div class="kin" id="pre"></div>
+  <div class="kin" id="brand"></div>
+</section>
+
+<section class="view" id="ring">
+  <canvas class="gl" id="rc"></canvas>
+  <div class="rtop"><b>VASAHAA HERBS</b></div>
+  <div id="cap"></div>
+  <div class="rnext"><button class="btn gold" id="toSite">NEXT &rarr;</button></div>
+</section>
+
+<section class="view" id="site">
+  <header><b>VASAHAA.HERBS</b><a class="btn" id="hw" href="#">ORDER NOW</a></header>
+  <div class="wrap" id="page"></div>
+</section>
+
+<div id="flash"></div>
+<div id="lb"><img alt=""></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ================= CONFIG (edit here) ================= */
+const PHONE='919994955933', PHONE_TXT='+91 99949 55933';
+const STORY='assets/v1.mp4';          // owner AI story video
+const BGM='assets/bgm.mp3'; // your song: assets/bgm.mp3
+const P=n=>'assets/p'+n+'.jpg';  // your photos: assets/p1.jpg ... assets/p20.jpg
+const NAMES=['Hibiscus Herbal Shampoo','Product Menu','Rice Water Face Serum','Kuppaimeni Soap','Kuppaimeni Face Wash','Redwine Soap','Reseller Offer','Herbal Shampoo','Herbal Shampoo (Rose)','Beetroot Soap','Herbal Hair Oil','Manjistha Gel','Beetroot Lip Balm','Our Workshop','Our Range','Rose Water','Our Story','Our Story','Our Story','Our Story'];
+const PRODUCTS=[ // [photo number, name, short line, category]  -> add or edit products here
+ [4,'Kuppaimeni Soap','Rich in antioxidants. MRP ₹75','Soaps'],
+ [6,'Redwine Soap','Radiance and anti-aging care','Soaps'],
+ [10,'Beetroot Soap','Brightens, hydrates, fights acne','Soaps'],
+ [1,'Hibiscus Herbal Shampoo','Nourishes and strengthens hair','Hair care'],
+ [8,'Herbal Shampoo','Gentle everyday herbal wash','Hair care'],
+ [9,'Herbal Shampoo (Rose)','Gentle everyday herbal wash','Hair care'],
+ [11,'Herbal Hair Oil','Black cumin, amla and more','Hair care'],
+ [5,'Kuppaimeni Face Wash','Deep cleanses, fights pimples','Face & skin'],
+ [3,'Rice Water Face Serum','Brightens, fades dark spots','Face & skin'],
+ [12,'Manjistha Gel','Made with manjistha root','Face & skin'],
+ [13,'Beetroot Lip Balm','Soft, nourished lips','Face & skin'],
+ [16,'Rose Water','Rose petals and 28 herbs','Face & skin']];
+const CATS=['All','Soaps','Hair care','Face & skin','Herbal powders'];
+const POWDERS=['Kuppaimeni (குப்பைமேனி)','Vetiver (வெட்டிவேர்)','Neem (வேப்பிலை)','Multanimetti (முல்தானி மெட்டி)','Kadukkai (கடுக்காய்)','Manjista (மஞ்சிஸ்தா)','Nellikkai (நெல்லிக்காய்)','Hibiscus (செம்பருத்தி)','Henna (மருதாணி)','Rose (ரோஜா இதழ்)','Rosemary (ரோஸ்மேரி)'];
+const LINE1=['THE','BRAND','THAT','TURNS','*HERBS','INTO','*GLOW'];
+
+/* ================= helpers ================= */
+addEventListener('error',e=>{const t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.f){t.dataset.f=1;t.removeAttribute('src');t.classList.add('ph')}},true); // missing photo -> neat green placeholder
+const $=s=>document.querySelector(s), wait=ms=>new Promise(r=>setTimeout(r,ms));
+let cur=null;
+function go(id){
+  const old=cur&&$('#'+cur); if(old){old.classList.remove('show');setTimeout(()=>{if(cur!==old.id)old.classList.remove('on')},900)}
+  const el=$('#'+id); el.classList.add('on'); requestAnimationFrame(()=>requestAnimationFrame(()=>el.classList.add('show')));
+  cur=id; document.body.classList.toggle('m',!['enter','story'].includes(id)); document.body.classList.toggle('s',id==='site');
+}
+function say(box,words,hold=1800){
+  box.innerHTML=words.map(w=>`<span class="w${w[0]=='*'?' hl':''}">${[...w.replace('*','')].map(c=>`<span class="c">${c}</span>`).join('')}</span>`).join(' ');
+  const cs=[...box.querySelectorAll('.c')];
+  return new Promise(res=>{let i=0;(function t(){if(i<cs.length){cs[i++].classList.add('in');setTimeout(t,70)}else setTimeout(res,hold)})()});
+}
+/* ================= BGM (put your song at assets/bgm.mp3) ================= */
+const AU={vol:.55,duck:false,el:null};
+function bgmStart(){const el=new Audio(BGM);el.loop=true;el.volume=AU.vol;AU.el=el;el.play().catch(()=>{AU.el=null})}
+function lvl(){if(!AU.el)return;if(AU.duck)AU.el.pause();else AU.el.play().catch(()=>{})}
+document.addEventListener('visibilitychange',()=>{if(!AU.el||AU.duck)return;document.hidden?AU.el.pause():AU.el.play().catch(()=>{})});
+/* ================= 0. ENTER ================= */
+(function(){
+  const urls=[...Array(20)].map((_,i)=>P(i+1));let done=0,shown=0;
+  urls.forEach(u=>{const im=new Image();im.onload=im.onerror=()=>done++;im.src=u});
+  go('enter');
+  const iv=setInterval(()=>{shown=Math.min(shown+2,Math.round(done/urls.length*100));$('#cnt').textContent=shown;if(shown>=100){clearInterval(iv);$('#tap').disabled=false}},40);
+})();
+$('#tap').onclick=async()=>{
+  bgmStart();
+  go('kin'); await say($('#k1'),LINE1,2000);
+  go('gate'); gate();
+};
+/* ================= 1. GATE ================= */
+function radial(c1){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,c1);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)}
+function gate(){
+  const cv=$('#gc'),R=new THREE.WebGLRenderer({canvas:cv,antialias:devicePixelRatio<2});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  const S=new THREE.Scene();S.background=new THREE.Color(0x020703);S.fog=new THREE.Fog(0x020703,14,34);
+  const C=new THREE.PerspectiveCamera(45,1,.1,60);
+  S.add(new THREE.AmbientLight(0x6f9a7c,.7));
+  const key1=new THREE.PointLight(0xffe2a0,2.2,45);key1.position.set(0,3,9);S.add(key1);
+  const key2=new THREE.PointLight(0x22d17a,1.1,30);key2.position.set(-7,-3,6);S.add(key2);
+    const gold=new THREE.MeshStandardMaterial({color:0xe3b950,metalness:.85,roughness:.22,emissive:0x2a1d00});
+  const dark=new THREE.MeshStandardMaterial({color:0x0b2316,metalness:.55,roughness:.5});
+  const dark2=new THREE.MeshStandardMaterial({color:0x14402a,metalness:.5,roughness:.45});
+  const stone=new THREE.MeshStandardMaterial({color:0x1b1f1c,metalness:.2,roughness:.8});
+  const gl=new THREE.LineBasicMaterial({color:0xe3b950});
+  const B=(w,h,d,m,x,y,z,p)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);(p||S).add(o);return o};
+  // light behind the doors
+  const core=new THREE.Mesh(new THREE.PlaneGeometry(7,8),new THREE.MeshBasicMaterial({color:0xfff4cf}));core.position.z=-.6;S.add(core);
+  const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:radial('rgba(255,236,170,1)'),blending:THREE.AdditiveBlending,transparent:true,opacity:.55}));halo.scale.set(16,16,1);halo.position.z=-.3;S.add(halo);
+  function door(d){
+    const g=new THREE.Group(),w=3.4,h=7.6;
+    B(w,h,.4,dark,d*w/2,0,0,g);
+    B(w,.16,.12,gold,d*w/2,h/2-.08,.24,g);B(w,.16,.12,gold,d*w/2,-h/2+.08,.24,g);B(.16,h,.12,gold,d*(w-.08),0,.24,g);B(.16,h,.12,gold,d*.08,0,.24,g);
+    for(const y of[2.05,-2.05]){
+      const p=B(w-.8,3.3,.1,dark2,d*w/2,y,.26,g);
+      const ln=new THREE.LineSegments(new THREE.EdgesGeometry(p.geometry),gl);ln.position.copy(p.position);ln.position.z+=.06;g.add(ln);
+      const t=new THREE.Mesh(new THREE.TorusGeometry(.62,.06,12,40),gold);t.position.set(d*w/2,y,.36);g.add(t);
+      const t2=new THREE.Mesh(new THREE.TorusGeometry(.3,.05,10,6),gold);t2.position.set(d*w/2,y,.38);g.add(t2);
+      const s=new THREE.Mesh(new THREE.SphereGeometry(.14,16,16),gold);s.position.set(d*w/2,y,.4);g.add(s);
+    }
+    for(let y=-3.4;y<=3.4;y+=.85){const s=new THREE.Mesh(new THREE.SphereGeometry(.07,10,10),gold);s.position.set(d*.28,y,.33);g.add(s);const s2=s.clone();s2.position.x=d*(w-.28);g.add(s2)}
+    const hd=new THREE.Mesh(new THREE.TorusGeometry(.24,.045,10,28),gold);hd.position.set(d*(w-.4),0,.36);g.add(hd);
+    return g;
+  }
+  const L=door(1),Rr=door(-1);L.position.x=-3.4;Rr.position.x=3.4;S.add(L,Rr);
+  // frame, arch, steps
+  for(const x of[-3.8,3.8]){B(.8,9.2,1,stone,x,.4,0);B(.95,.3,1.15,gold,x,-4.1,0);B(.95,.3,1.15,gold,x,4.9,0)}
+  const arch=new THREE.Mesh(new THREE.TorusGeometry(3.8,.3,16,72,Math.PI),gold);arch.position.y=3.8;S.add(arch);
+  const lun=new THREE.Mesh(new THREE.CircleGeometry(3.5,48,0,Math.PI),dark);lun.position.set(0,3.8,-.05);S.add(lun);
+  for(let i=0;i<9;i++){const a=i/8*Math.PI;const l=B(.04,3.1,.04,gold,Math.cos(a)*1.55,3.8+Math.sin(a)*1.55,.02);l.rotation.z=a-Math.PI/2}
+  const sun=new THREE.Mesh(new THREE.SphereGeometry(.5,24,24),new THREE.MeshStandardMaterial({color:0xffe08a,emissive:0xe3b950,emissiveIntensity:.9}));sun.position.set(0,3.9,.1);S.add(sun);
+  B(10,.4,2.4,stone,0,-4.45,.5);B(9,.25,1.8,gold,0,-4.2,.4);
+  // lock
+  const lock=new THREE.Group();lock.position.set(0,0,.55);S.add(lock);
+  const pl=new THREE.Mesh(new THREE.CylinderGeometry(.66,.66,.2,48),gold);pl.rotation.x=Math.PI/2;lock.add(pl);
+  const hole=new THREE.Mesh(new THREE.CylinderGeometry(.13,.13,.24,16),new THREE.MeshBasicMaterial({color:0}));hole.rotation.x=Math.PI/2;hole.position.z=.02;lock.add(hole);
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.92,.035,8,56),new THREE.MeshBasicMaterial({color:0x7dffb8,transparent:true}));lock.add(ring);
+  // key
+  const key=new THREE.Group();
+  const bow=new THREE.Mesh(new THREE.TorusGeometry(.4,.1,16,36),gold);bow.position.y=1;key.add(bow);
+  const bow2=new THREE.Mesh(new THREE.TorusGeometry(.17,.05,12,24),gold);bow2.position.y=1;key.add(bow2);
+  const sh=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,1.7,16),gold);key.add(sh);
+  for(const y of[.35,.2]){const c=new THREE.Mesh(new THREE.TorusGeometry(.1,.035,8,16),gold);c.rotation.x=Math.PI/2;c.position.y=y;key.add(c)}
+  for(const y of[-.62,-.82]){B(.34,.12,.09,gold,.2,y,0,key)}
+  const kg=new THREE.Sprite(new THREE.SpriteMaterial({map:radial('rgba(255,220,120,.9)'),blending:THREE.AdditiveBlending,transparent:true,opacity:.6}));kg.scale.set(3.2,3.2,1);kg.position.y=.3;key.add(kg);
+  key.scale.setScalar(1.3);S.add(key);
+  const home=new THREE.Vector3(0,-3.1,1.8);key.position.copy(home);
+  // gold dust
+  const N=90,pa=new Float32Array(N*3);for(let i=0;i<N;i++){pa[i*3]=(Math.random()-.5)*16;pa[i*3+1]=(Math.random()-.5)*12;pa[i*3+2]=Math.random()*8-1}
+  const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pa,3));
+  const dust=new THREE.Points(pg,new THREE.PointsMaterial({color:0xffe08a,size:.07,transparent:true,opacity:.8}));S.add(dust);
+  // interaction
+  const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,0,1),-1.8),pt=new THREE.Vector3(),m=new THREE.Vector2(),tgt=new THREE.Vector3(0,0,1.8);
+  let st='idle',t0=0;
+  const nd=e=>{const r=cv.getBoundingClientRect();m.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(m,C)};
+  cv.addEventListener('pointerdown',e=>{if(st!=='idle')return;nd(e);if(ray.ray.distanceToPoint(key.position)<1.4){st='drag';cv.setPointerCapture(e.pointerId)}});
+  cv.addEventListener('pointermove',e=>{if(st!=='drag')return;nd(e);if(ray.ray.intersectPlane(plane,pt))key.position.lerp(pt,.55)});
+  const drop=()=>{if(st!=='drag')return;if(key.position.distanceTo(tgt)<1.5){st='turn';t0=performance.now()}else st='idle'};
+  cv.addEventListener('pointerup',drop);cv.addEventListener('pointercancel',drop);
+  const cz=()=>cv.clientWidth/cv.clientHeight<.8?17:11.5;
+  function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+  addEventListener('resize',size);size();C.position.set(0,.2,cz()*1.15);
+  const ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+  (function loop(){
+    if(st==='done')return;
+    const now=performance.now(),tt=now/1000,near=key.position.distanceTo(tgt)<1.5&&st==='drag';
+    ring.material.opacity=near?1:.4+.35*Math.sin(tt*3);ring.scale.setScalar(near?1.2:1+.05*Math.sin(tt*3));
+    kg.material.opacity=.45+.25*Math.sin(tt*4);
+    const pp=pg.attributes.position;for(let i=0;i<N;i++){pp.array[i*3+1]+=.004;if(pp.array[i*3+1]>6)pp.array[i*3+1]=-6}pp.needsUpdate=true;
+    if(st==='idle'){key.position.x+=(home.x-key.position.x)*.1;key.position.z+=(home.z-key.position.z)*.1;key.position.y+=(home.y+Math.sin(tt*2)*.14-key.position.y)*.1;key.rotation.z=.3+Math.sin(tt*1.4)*.08;key.rotation.y=Math.sin(tt*1.2)*.6}
+    if(st==='drag'){key.rotation.y+=(0-key.rotation.y)*.1;key.rotation.z+=(0-key.rotation.z)*.1}
+    if(st==='turn'){const k=Math.min((now-t0)/1700,1);key.position.lerp(new THREE.Vector3(0,0,.9),.18);key.rotation.set(0,ease(k)*Math.PI*6,0);key.scale.setScalar(1.3+Math.sin(k*Math.PI)*.35);halo.material.opacity=.55+k*.4;if(k>=1){st='open';t0=now}}
+    if(st==='open'){const k=Math.min((now-t0)/2800,1),e=ease(k);L.rotation.y=e*1.8;Rr.rotation.y=-e*1.8;key.position.z=.9-e*.6;key.scale.setScalar(1.3*(1-e*.7));lock.visible=k<.12;C.position.z=cz()*1.15*(1-e*.5);key1.intensity=2.2+e*3;halo.material.opacity=.95;
+      if(k>.8)$('#flash').style.opacity=(k-.8)*5;
+      if(k>=1){st='done';openStory();return}}
+    R.render(S,C);requestAnimationFrame(loop);
+  })();
+}
+/* ================= 2. STORY ================= */
+const sv=$('#sv');
+async function openStory(){
+  go('story');await wait(300);$('#flash').style.opacity=0;
+  sv.muted=true;sv.src=STORY;sv.onended=toPresent;
+  sv.onerror=()=>{$('#pp').textContent='Story video not found. Continuing...';$('#pp').style.display='block';setTimeout(toPresent,2200)};
+  sv.play().catch(()=>{if(!sv.error){$('#pp').textContent='\u25B6 PLAY STORY';$('#pp').style.display='block'}});
+}
+$('#pp').onclick=()=>{$('#pp').style.display='none';sv.play()};
+async function toPresent(){
+  sv.pause();go('present');
+  await say($('#pre'),['WE','PROUDLY','PRESENT'],200);
+  await say($('#brand'),['*VASAHAA','*HERBS'],2000);
+  go('ring');ringInit();
+}
+/* ================= 3. PHOTO ORBIT ================= */
+let ringOn=false,ringStop=false;
+function ringInit(){
+  if(ringOn)return;ringOn=true;
+  const cv=$('#rc'),R=new THREE.WebGLRenderer({canvas:cv,antialias:devicePixelRatio<2});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+  const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(45,1,.1,120);S.add(new THREE.AmbientLight(0xffffff,1));
+  const grp=new THREE.Group();S.add(grp);
+  const N=20,rad=9,step=Math.PI*2/N,TL=new THREE.TextureLoader(),PA=2.2/2.9,items=[];
+  const eIdle=new THREE.Color(0x1d8a57),eHi=new THREE.Color(0xe3b950);
+  for(let i=0;i<N;i++){
+    const a=i*step,mat=new THREE.MeshBasicMaterial({color:0x223328,side:THREE.DoubleSide}),mesh=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.9),mat);
+    const em=new THREE.LineBasicMaterial({color:0x1d8a57});mesh.add(new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),em));
+    const onT=t=>{const ia=t.image.width/t.image.height;if(ia>PA){t.repeat.x=PA/ia;t.offset.x=(1-t.repeat.x)/2}else{t.repeat.y=ia/PA;t.offset.y=(1-t.repeat.y)/2}mat.map=t;mat.color.set(0xffffff);mat.needsUpdate=true};TL.load(P(i+1),onT,undefined,()=>{const c=document.createElement('canvas');c.width=220;c.height=290;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,220,290);g.addColorStop(0,'#1f6b3f');g.addColorStop(1,'#0c2417');x.fillStyle=g;x.fillRect(0,0,220,290);x.fillStyle='#e3b950';x.font='700 90px Cinzel,serif';x.textAlign='center';x.fillText(i+1,110,175);onT(new THREE.CanvasTexture(c))});
+    const from=new THREE.Vector3((Math.random()-.5)*60,(Math.random()-.5)*40,(Math.random()-.2)*50),rot0=new THREE.Euler((Math.random()-.5)*3,(Math.random()-.5)*6,(Math.random()-.5)*3);
+    grp.add(mesh);items.push({mesh,a,em,s:1,from,rot0,delay:i*.14});
+  }
+  // stars
+  const sp=new Float32Array(250*3);for(let i=0;i<250;i++){sp[i*3]=(Math.random()-.5)*90;sp[i*3+1]=(Math.random()-.5)*60;sp[i*3+2]=-Math.random()*50-8}
+  const sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+  const stars=new THREE.Points(sg,new THREE.PointsMaterial({color:0x7dffb8,size:.16,transparent:true,opacity:.7}));S.add(stars);
+  let target=0,drag=false,lx=0,auto=false,front=-1;const t0=performance.now();
+  cv.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointermove',e=>{if(drag&&auto){grp.rotation.y+=(e.clientX-lx)*.006;lx=e.clientX}});
+  const up=()=>{if(!drag)return;drag=false;target=Math.round(grp.rotation.y/step)*step};
+  cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  setInterval(()=>{if(auto&&!drag&&cur==='ring')target-=step},2600);
+  function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);C.aspect=w/h;C.position.set(0,2.4,w/h<.8?30:23);C.lookAt(0,-.3,0);C.updateProjectionMatrix()}
+  addEventListener('resize',size);size();
+  const ease=x=>1-Math.pow(1-x,3);
+  (function loop(){
+    if(ringStop)return;
+    const T=(performance.now()-t0)/1000;
+    if(T<5.2){grp.rotation.y=(1-ease(T/5.2))*-Math.PI*3}else if(!auto){auto=true;grp.rotation.y=0;target=-step}
+    if(auto&&!drag)grp.rotation.y+=(target-grp.rotation.y)*.06;
+    const fi=((Math.round(-grp.rotation.y/step)%N)+N)%N;
+    if(auto&&fi!==front){front=fi;$('#cap').innerHTML='<i>'+String(fi+1).padStart(2,'0')+'</i>'+NAMES[fi]}
+    items.forEach((it,i)=>{
+      const p=Math.min(Math.max((T-it.delay)/2.2,0),1),e=ease(p),isF=auto&&i===fi;
+      it.s+=((isF?1.5:1)-it.s)*.08;const r=rad+(isF?2:0),tx=Math.sin(it.a)*r,tz=Math.cos(it.a)*r;
+      it.mesh.position.set(it.from.x+(tx-it.from.x)*e,it.from.y*(1-e),it.from.z+(tz-it.from.z)*e);
+      it.mesh.rotation.set(it.rot0.x*(1-e),it.a+it.rot0.y*(1-e),it.rot0.z*(1-e));
+      it.mesh.scale.setScalar(it.s*(.4+.6*e));it.em.color.copy(isF?eHi:eIdle);
+    });
+    stars.rotation.y+=.0004;R.render(S,C);requestAnimationFrame(loop);
+  })();
+}
+$('#toSite').onclick=()=>{ringStop=true;buildSite();go('site');startAuto()};
+/* ================= 4. DETAILS PAGE ================= */
+let cat='All';
+function renderProducts(){
+  $('#chips').innerHTML=CATS.map(c=>`<button class="${c===cat?'on':''}" data-c="${c}">${c}</button>`).join('');
+  $('#prods').innerHTML=cat==='Herbal powders'
+   ?`<div class="list"><ol>${POWDERS.map(x=>`<li>${x}</li>`).join('')}</ol></div><img class="pic" data-i="2" data-n="2" src="${P(2)}" alt="Product menu">`
+   :`<div class="pg">${PRODUCTS.filter(p=>cat==='All'||p[3]===cat).map(p=>`<div class="pr"><img loading="lazy" decoding="async" data-i="${p[0]}" src="${P(p[0])}" alt="${p[1]}"><h3>${p[1]}</h3><p>${p[2]}</p><a href="https://wa.me/${PHONE}?text=${encodeURIComponent('Hi, I want to know more about '+p[1])}">Enquire on WhatsApp</a></div>`).join('')}</div>`;
+}
+function buildSite(){
+  if($('#page').children.length)return;
+  const wa=`https://wa.me/${PHONE}`;$('#hw').href=wa;
+  const H=(t,ta,l)=>`<h2 class="sec">${t}</h2><div class="ta">${ta}</div><p class="lead">${l}</p>`;
+  const I=(n,alt)=>`<img class="pic" data-i="${n}" data-n="${n}" src="${P(n)}" alt="${alt}">`;
+  $('#page').innerHTML=`
+  <div class="hero"><small>NATURAL &amp; HANDMADE</small><h1>Vasahaa<br>Herbs</h1><p>Skin care and hair care made with herbs and made with love.</p><div class="arch"><img data-n="15" src="${P(15)}" alt="Vasahaa Herbs range"></div></div>
+  ${H('Our products','எங்கள் தயாரிப்புகள்','Pick a category to see what we make.')}
+  <div class="chips" id="chips"></div><div id="prods"></div><p class="note">Looking for something else? WhatsApp us for the full list.</p>
+  ${H('Our story','எங்கள் கதை','We make every batch by hand, and we teach others to make herbal products so they can start their own business.')}
+  <div class="two">${I(14,'Soap-making workshop')}${I(17,'Our story')}</div>
+  <div class="band"><h2>Join our reseller team</h2><p>Reselling is available. Start your home business and grow with Vasahaa Herbs.</p><div class="cta"><a class="btn" href="${wa}">WHATSAPP US</a><a class="btn gold" href="tel:+${PHONE}">CALL ${PHONE_TXT}</a></div></div>
+  <div class="two" style="margin-top:14px">${I(7,'Resellers wanted')}${I(15,'Reselling available')}</div>
+  <footer>© Vasahaa Herbs. Natural &amp; handmade.</footer>`;
+  renderProducts();
+  $('#page').onclick=e=>{const b=e.target.closest('[data-c]');if(b){cat=b.dataset.c;renderProducts();return}const c=e.target.closest('[data-i]');if(!c)return;const im=$('#lb img');im.dataset.n=c.dataset.i;delete im.dataset.f;im.src=P(c.dataset.i);$('#lb').classList.add('on')};
+}
+$('#lb').onclick=()=>$('#lb').classList.remove('on');
+/* auto-scroll: starts by itself; touching the page pauses it for 5 seconds */
+let asOn=false,asPos=0,asLast=0,asIdle=0;
+function startAuto(){asOn=true;const s=$('#site');s.scrollTop=0;asPos=0;asLast=performance.now();asIdle=asLast+1800;requestAnimationFrame(asTick)}
+function asTick(t){
+  if(cur!=='site'||!asOn)return;
+  const s=$('#site'),dt=Math.min(t-asLast,50);asLast=t;
+  if(performance.now()>asIdle&&!$('#lb').classList.contains('on')){if(Math.abs(s.scrollTop-asPos)>3)asPos=s.scrollTop;asPos+=dt*.04;s.scrollTop=asPos}else asPos=s.scrollTop;
+  requestAnimationFrame(asTick);
+}
+['pointerdown','wheel','touchstart','keydown'].forEach(ev=>$('#site').addEventListener(ev,()=>{asIdle=performance.now()+5000},{passive:true}));
+</script>
+</body>
+</html>
